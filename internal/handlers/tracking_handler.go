@@ -8,15 +8,16 @@ import (
 )
 
 type TrackingRequest struct {
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
+	XCoordinate float64   `json:"xCoordinate"`
+	YCoordinate float64   `json:"yCoordinate"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 type TrackingMessage struct {
-	RouteID   string    `json:"route_id"`
-	Latitude  float64   `json:"latitude"`
-	Longitude float64   `json:"longitude"`
-	CreatedAt time.Time `json:"created_at"`
+	RouteID     string    `json:"route_id"`
+	XCoordinate float64   `json:"xCoordinate"`
+	YCoordinate float64   `json:"yCoordinate"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 type TrackingPublisher interface {
@@ -37,11 +38,16 @@ func CreateTracking(publisher TrackingPublisher) http.HandlerFunc {
 			return
 		}
 
+		createdAt := payload.CreatedAt
+		if createdAt.IsZero() {
+			createdAt = time.Now().UTC()
+		}
+
 		message := TrackingMessage{
-			RouteID:   routeID,
-			Latitude:  payload.Latitude,
-			Longitude: payload.Longitude,
-			CreatedAt: time.Now().UTC(),
+			RouteID:     routeID,
+			XCoordinate: payload.XCoordinate,
+			YCoordinate: payload.YCoordinate,
+			CreatedAt:   createdAt,
 		}
 
 		if err := publisher.PublishTracking(r.Context(), message); err != nil {

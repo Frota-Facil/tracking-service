@@ -45,7 +45,7 @@ O container de desenvolvimento usa Air para recompilar a aplicacao automaticamen
 
 ## RabbitMQ
 
-Ao receber coordenadas em `POST /routes/{routeId}/tracking`, o servico publica uma mensagem JSON na fila configurada em `RABBITMQ_TRACKING_QUEUE`.
+Ao receber coordenadas em `POST /routes/{routeId}/tracking`, o servico declara a exchange topic configurada em `RABBITMQ_TRACKING_EXCHANGE` e publica uma mensagem JSON nela usando a routing key configurada em `RABBITMQ_TRACKING_ROUTING_KEY`.
 
 Variaveis de ambiente:
 
@@ -54,10 +54,11 @@ RABBITMQ_HOST=host.docker.internal
 RABBITMQ_PORT=5672
 RABBITMQ_USER=admin
 RABBITMQ_PASSWORD=admin
-RABBITMQ_TRACKING_QUEUE=tracking.coordinates
+RABBITMQ_TRACKING_EXCHANGE=tracking
+RABBITMQ_TRACKING_ROUTING_KEY=tracking.updated
 ```
 
-A fila e criada automaticamente pelo producer se ainda nao existir. Se a API estiver rodando pelo `docker compose` deste projeto e o RabbitMQ estiver exposto na maquina host, use `host.docker.internal`. Se voce rodar a API fora do Docker, use `localhost`. Se o RabbitMQ estiver em outro servico na mesma rede Docker, use o nome desse servico em `RABBITMQ_HOST`.
+O tracking-service nao cria fila nem binding; o servico consumidor deve garantir a fila e o binding para a exchange `tracking` com a routing key `tracking.updated`. Se a API estiver rodando pelo `docker compose` deste projeto e o RabbitMQ estiver exposto na maquina host, use `host.docker.internal`. Se voce rodar a API fora do Docker, use `localhost`. Se o RabbitMQ estiver em outro servico na mesma rede Docker, use o nome desse servico em `RABBITMQ_HOST`.
 
 ## Testes
 

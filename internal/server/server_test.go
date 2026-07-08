@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/Frota-Facil/tracking-service/internal/handlers"
 )
@@ -63,7 +64,8 @@ func TestCreateTracking(t *testing.T) {
 		Port: "8080",
 	}, slog.New(slog.NewTextHandler(io.Discard, nil)), publisher)
 
-	body := bytes.NewBufferString(`{"latitude":-3.7319,"longitude":-38.5267}`)
+	createdAt := "2026-07-08T14:30:00Z"
+	body := bytes.NewBufferString(`{"xCoordinate":-3.7319,"yCoordinate":-38.5267,"created_at":"` + createdAt + `"}`)
 	req := httptest.NewRequest(http.MethodPost, "/routes/route-123/tracking", body)
 	res := httptest.NewRecorder()
 
@@ -82,11 +84,20 @@ func TestCreateTracking(t *testing.T) {
 		t.Fatalf("expected route ID route-123, got %q", message.RouteID)
 	}
 
-	if message.Latitude != -3.7319 {
-		t.Fatalf("expected latitude -3.7319, got %f", message.Latitude)
+	if message.XCoordinate != -3.7319 {
+		t.Fatalf("expected XCoordinate -3.7319, got %f", message.XCoordinate)
 	}
 
-	if message.Longitude != -38.5267 {
-		t.Fatalf("expected longitude -38.5267, got %f", message.Longitude)
+	if message.YCoordinate != -38.5267 {
+		t.Fatalf("expected YCoordinate -38.5267, got %f", message.YCoordinate)
+	}
+
+	expectedCreatedAt, err := time.Parse(time.RFC3339, createdAt)
+	if err != nil {
+		t.Fatalf("expected valid created_at fixture: %v", err)
+	}
+
+	if !message.CreatedAt.Equal(expectedCreatedAt) {
+		t.Fatalf("expected CreatedAt %s, got %s", expectedCreatedAt, message.CreatedAt)
 	}
 }

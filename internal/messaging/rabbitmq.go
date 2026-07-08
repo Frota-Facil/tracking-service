@@ -11,17 +11,19 @@ import (
 )
 
 type RabbitMQConfig struct {
-	Host      string
-	Port      string
-	User      string
-	Password  string
-	QueueName string
+	Host       string
+	Port       string
+	User       string
+	Password   string
+	Exchange   string
+	RoutingKey string
 }
 
 type RabbitMQPublisher struct {
-	conn      *amqp.Connection
-	channel   *amqp.Channel
-	queueName string
+	conn       *amqp.Connection
+	channel    *amqp.Channel
+	exchange   string
+	routingKey string
 }
 
 func NewRabbitMQPublisher(cfg RabbitMQConfig) (*RabbitMQPublisher, error) {
@@ -36,24 +38,27 @@ func NewRabbitMQPublisher(cfg RabbitMQConfig) (*RabbitMQPublisher, error) {
 		return nil, fmt.Errorf("open rabbitmq channel: %w", err)
 	}
 
-	_, err = channel.QueueDeclare(
-		cfg.QueueName,
+	err = channel.ExchangeDeclare(
+		cfg.Exchange,
+		"topic",
 		true,
 		false,
 		false,
 		false,
 		nil,
 	)
+
 	if err != nil {
 		_ = channel.Close()
 		_ = conn.Close()
-		return nil, fmt.Errorf("declare rabbitmq queue %q: %w", cfg.QueueName, err)
+		return nil, fmt.Errorf("declare rabbitmq exchange %q: %w", cfg.Exchange, err)
 	}
 
 	return &RabbitMQPublisher{
-		conn:      conn,
-		channel:   channel,
-		queueName: cfg.QueueName,
+		conn:       conn,
+		channel:    channel,
+		exchange:   cfg.Exchange,
+		routingKey: cfg.RoutingKey,
 	}, nil
 }
 
@@ -65,8 +70,8 @@ func (p *RabbitMQPublisher) PublishTracking(ctx context.Context, message handler
 
 	err = p.channel.PublishWithContext(
 		ctx,
-		"",
-		p.queueName,
+		p.exchange,
+		p.routingKey,
 		false,
 		false,
 		amqp.Publishing{

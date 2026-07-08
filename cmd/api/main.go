@@ -23,11 +23,12 @@ func main() {
 	}
 
 	trackingPublisher, err := messaging.NewRabbitMQPublisher(messaging.RabbitMQConfig{
-		Host:      env("RABBITMQ_HOST", "localhost"),
-		Port:      env("RABBITMQ_PORT", "5672"),
-		User:      env("RABBITMQ_USER", "admin"),
-		Password:  env("RABBITMQ_PASSWORD", "admin"),
-		QueueName: env("RABBITMQ_TRACKING_QUEUE", "tracking.coordinates.updated"),
+		Host:       env("RABBITMQ_HOST", "localhost"),
+		Port:       env("RABBITMQ_PORT", "5672"),
+		User:       env("RABBITMQ_USER", "admin"),
+		Password:   env("RABBITMQ_PASSWORD", "admin"),
+		Exchange:   env("RABBITMQ_TRACKING_EXCHANGE", "tracking"),
+		RoutingKey: env("RABBITMQ_TRACKING_ROUTING_KEY", "tracking.updated"),
 	})
 	if err != nil {
 		logger.Error("rabbitmq setup failed", "error", err)
