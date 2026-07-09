@@ -47,6 +47,18 @@ O container de desenvolvimento usa Air para recompilar a aplicacao automaticamen
 
 Ao receber coordenadas em `POST /routes/{routeId}/tracking`, o servico declara a exchange topic configurada em `RABBITMQ_TRACKING_EXCHANGE` e publica uma mensagem JSON nela usando a routing key configurada em `RABBITMQ_TRACKING_ROUTING_KEY`.
 
+Payload recomendado:
+
+```json
+{
+  "latitude": -5.812759,
+  "longitude": -35.211,
+  "capturedAt": "2026-07-08T15:00:00.000Z"
+}
+```
+
+Por compatibilidade, o endpoint tambem aceita `xCoordinate`, `yCoordinate` e `created_at`, mas a mensagem publicada usa `latitude`, `longitude` e `capturedAt`.
+
 Variaveis de ambiente:
 
 ```env

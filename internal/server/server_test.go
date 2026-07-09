@@ -65,7 +65,7 @@ func TestCreateTracking(t *testing.T) {
 	}, slog.New(slog.NewTextHandler(io.Discard, nil)), publisher)
 
 	createdAt := "2026-07-08T14:30:00Z"
-	body := bytes.NewBufferString(`{"xCoordinate":-3.7319,"yCoordinate":-38.5267,"created_at":"` + createdAt + `"}`)
+	body := bytes.NewBufferString(`{"latitude":-5.812759,"longitude":-35.211,"capturedAt":"` + createdAt + `"}`)
 	req := httptest.NewRequest(http.MethodPost, "/routes/route-123/tracking", body)
 	res := httptest.NewRecorder()
 
@@ -84,20 +84,61 @@ func TestCreateTracking(t *testing.T) {
 		t.Fatalf("expected route ID route-123, got %q", message.RouteID)
 	}
 
-	if message.XCoordinate != -3.7319 {
-		t.Fatalf("expected XCoordinate -3.7319, got %f", message.XCoordinate)
+	if message.Latitude != -5.812759 {
+		t.Fatalf("expected Latitude -5.812759, got %f", message.Latitude)
 	}
 
-	if message.YCoordinate != -38.5267 {
-		t.Fatalf("expected YCoordinate -38.5267, got %f", message.YCoordinate)
+	if message.Longitude != -35.211 {
+		t.Fatalf("expected Longitude -35.211, got %f", message.Longitude)
 	}
 
 	expectedCreatedAt, err := time.Parse(time.RFC3339, createdAt)
 	if err != nil {
+		t.Fatalf("expected valid capturedAt fixture: %v", err)
+	}
+
+	if !message.CapturedAt.Equal(expectedCreatedAt) {
+		t.Fatalf("expected CapturedAt %s, got %s", expectedCreatedAt, message.CapturedAt)
+	}
+}
+
+func TestCreateTrackingAcceptsLegacyCoordinates(t *testing.T) {
+	publisher := &fakeTrackingPublisher{}
+	srv := New(Config{
+		Host: "0.0.0.0",
+		Port: "8080",
+	}, slog.New(slog.NewTextHandler(io.Discard, nil)), publisher)
+
+	createdAt := "2026-07-08T14:30:00Z"
+	body := bytes.NewBufferString(`{"xCoordinate":-3.7319,"yCoordinate":-38.5267,"created_at":"` + createdAt + `"}`)
+	req := httptest.NewRequest(http.MethodPost, "/routes/route-123/tracking", body)
+	res := httptest.NewRecorder()
+
+	srv.Handler.ServeHTTP(res, req)
+
+	if res.Code != http.StatusOK {
+		t.Fatalf("expected status %d, got %d", http.StatusOK, res.Code)
+	}
+
+	if len(publisher.messages) != 1 {
+		t.Fatalf("expected 1 published message, got %d", len(publisher.messages))
+	}
+
+	message := publisher.messages[0]
+	if message.Latitude != -3.7319 {
+		t.Fatalf("expected Latitude -3.7319, got %f", message.Latitude)
+	}
+
+	if message.Longitude != -38.5267 {
+		t.Fatalf("expected Longitude -38.5267, got %f", message.Longitude)
+	}
+
+	expectedCapturedAt, err := time.Parse(time.RFC3339, createdAt)
+	if err != nil {
 		t.Fatalf("expected valid created_at fixture: %v", err)
 	}
 
-	if !message.CreatedAt.Equal(expectedCreatedAt) {
-		t.Fatalf("expected CreatedAt %s, got %s", expectedCreatedAt, message.CreatedAt)
+	if !message.CapturedAt.Equal(expectedCapturedAt) {
+		t.Fatalf("expected CapturedAt %s, got %s", expectedCapturedAt, message.CapturedAt)
 	}
 }
