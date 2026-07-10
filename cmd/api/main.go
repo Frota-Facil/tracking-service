@@ -29,6 +29,7 @@ func main() {
 		Password:   env("RABBITMQ_PASSWORD", "admin"),
 		Exchange:   env("RABBITMQ_TRACKING_EXCHANGE", "tracking"),
 		RoutingKey: env("RABBITMQ_TRACKING_ROUTING_KEY", "tracking.updated"),
+		Logger:     logger,
 	})
 	if err != nil {
 		logger.Error("rabbitmq setup failed", "error", err)

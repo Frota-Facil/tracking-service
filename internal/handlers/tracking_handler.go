@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"math"
 	"net/http"
 	"time"
@@ -28,7 +29,11 @@ type TrackingPublisher interface {
 	PublishTracking(context.Context, TrackingMessage) error
 }
 
-func CreateTracking(publisher TrackingPublisher) http.HandlerFunc {
+func CreateTracking(publisher TrackingPublisher, logger *slog.Logger) http.HandlerFunc {
+	if logger == nil {
+		logger = slog.Default()
+	}
+
 	return func(w http.ResponseWriter, r *http.Request) {
 		routeID := r.PathValue("routeId")
 		if routeID == "" {
@@ -70,6 +75,14 @@ func CreateTracking(publisher TrackingPublisher) http.HandlerFunc {
 		}
 
 		if err := publisher.PublishTracking(r.Context(), message); err != nil {
+			logger.Error(
+				"failed to publish tracking data",
+				"route_id", routeID,
+				"latitude", latitude,
+				"longitude", longitude,
+				"captured_at", capturedAt.Format(time.RFC3339Nano),
+				"error", err,
+			)
 			http.Error(w, "failed to publish tracking data", http.StatusServiceUnavailable)
 			return
 		}

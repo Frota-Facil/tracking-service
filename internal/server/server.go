@@ -17,7 +17,7 @@ type Config struct {
 func New(cfg Config, logger *slog.Logger, trackingPublisher handlers.TrackingPublisher) *http.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
-	mux.HandleFunc("POST /routes/{routeId}/tracking", handlers.CreateTracking(trackingPublisher))
+	mux.HandleFunc("POST /routes/{routeId}/tracking", handlers.CreateTracking(trackingPublisher, logger))
 
 	return &http.Server{
 		Addr:              cfg.Host + ":" + cfg.Port,
