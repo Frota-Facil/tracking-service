@@ -41,6 +41,12 @@ A API fica disponivel em:
 http://localhost:8080/health
 ```
 
+As metricas para coleta pelo Prometheus ficam disponiveis em:
+
+```text
+http://localhost:8080/metrics
+```
+
 O container de desenvolvimento usa Air para recompilar a aplicacao automaticamente quando arquivos Go mudam.
 
 ## RabbitMQ

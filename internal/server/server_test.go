@@ -57,6 +57,30 @@ func TestHealthHandler(t *testing.T) {
 	}
 }
 
+func TestMetricsHandler(t *testing.T) {
+	srv := New(Config{
+		Host: "0.0.0.0",
+		Port: "8080",
+	}, slog.New(slog.NewTextHandler(io.Discard, nil)), &fakeTrackingPublisher{})
+
+	req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	res := httptest.NewRecorder()
+
+	srv.Handler.ServeHTTP(res, req)
+
+	if res.Code != http.StatusOK {
+		t.Fatalf("expected status %d, got %d", http.StatusOK, res.Code)
+	}
+
+	if contentType := res.Header().Get("Content-Type"); contentType == "" {
+		t.Fatal("expected metrics content type")
+	}
+
+	if !bytes.Contains(res.Body.Bytes(), []byte("go_goroutines")) {
+		t.Fatal("expected Go runtime metrics in response")
+	}
+}
+
 func TestCreateTracking(t *testing.T) {
 	publisher := &fakeTrackingPublisher{}
 	srv := New(Config{

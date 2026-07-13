@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Frota-Facil/tracking-service/internal/handlers"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 type Config struct {
@@ -17,6 +18,7 @@ type Config struct {
 func New(cfg Config, logger *slog.Logger, trackingPublisher handlers.TrackingPublisher) *http.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
+	mux.Handle("GET /metrics", promhttp.Handler())
 	mux.HandleFunc("POST /routes/{routeId}/tracking", handlers.CreateTracking(trackingPublisher))
 
 	return &http.Server{
